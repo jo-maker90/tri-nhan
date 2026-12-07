@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tri Nhân tra cứu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Noto+Serif+TC:wght@600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday reference, calm and exact, used mid-meeting on a phone
+   IDEA a pocket field manual with a red name-seal: ruled pages, tabs, stamped verdicts
+   PICTURE the working lookup itself: search + part tabs on top, the seal-stamped score dial in the scoring tool
+   COLOUR stone ground, black ink, brick-red seal for what matters, jade for green flags
+   TYPE Schibsted Grotesk throughout, Noto Serif TC for the Hán lines
+   LAYOUT sticky search + tab row; content column up to 1040px; cards in 2-3 columns, one on phones */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#221f1c);--ink:light-dark(#141210,#eeeae4);--mut:light-dark(#5f5a53,#a49d93);--line:light-dark(#cfc9c0,#3a3530);--red:light-dark(#c8371e,#e5583e);--redbg:light-dark(#f6e1dc,#3a1e18);--jade:light-dark(#1f7a52,#5cc395);--jadebg:light-dark(#dcefe5,#16302a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:150px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding-inline:max(16px,4vw)}
+input[type=search]::-webkit-search-cancel-button{display:none}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--ink)}
+.top{display:flex;align-items:center;gap:14px;padding-top:14px}
+.seal{flex:none;width:46px;height:46px;background:var(--red);color:#fff;border-radius:6px;display:grid;place-items:center;font:600 22px/1 "Noto Serif TC",serif;writing-mode:vertical-rl;letter-spacing:-2px}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.05;letter-spacing:-.02em;margin:0}
+.top p{margin:0;color:var(--mut);font-size:14px}
+.search{position:relative;margin:12px 0 10px}
+.search input{width:100%;height:50px;border:2px solid var(--ink);border-radius:8px;background:var(--panel);padding:0 44px 0 14px;font-size:17px}
+.search input:focus{outline:3px solid var(--red);outline-offset:1px}
+.search button{position:absolute;right:4px;top:4px;width:42px;height:42px;border:0;background:none;font-size:22px;cursor:pointer;color:var(--mut)}
+nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}
+nav a{flex:none;text-decoration:none;color:var(--ink);padding:9px 13px;border-radius:999px;border:1px solid var(--line);font-size:15px;font-weight:500;background:var(--panel);min-height:40px}
+nav a.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+main{padding:22px 0 60px}
+h2{font-size:clamp(26px,3.6vw,38px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px}
+h3{font-size:19px;margin:26px 0 8px;padding-top:12px;border-top:1px solid var(--line)}
+.lead{color:var(--mut);margin:0 0 14px;max-width:68ch}
+.han{font:600 20px/1.5 "Noto Serif TC",serif;color:var(--red);margin:6px 0 2px}
+.han+i{display:block;color:var(--mut);margin-bottom:8px}
+ul,ol{padding-left:22px;margin:6px 0}
+li{margin:4px 0;max-width:72ch}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:var(--panel);font-size:15px;margin:8px 0}
+th{text-align:left;font-weight:600;border-bottom:2px solid var(--ink);padding:8px}
+td{border-bottom:1px solid var(--line);padding:8px;vertical-align:top}
+.formula{background:var(--ink);color:var(--bg);border-radius:10px;padding:18px 20px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:6px 0 18px}
+.formula div b{display:block;font-size:clamp(26px,4vw,40px);line-height:1}
+.formula div span{font-size:14px;opacity:.8}
+.formula p{grid-column:1/-1;margin:4px 0 0;font-weight:600;color:light-dark(#ffb4a3,#e5583e)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px}
+.tile{display:block;text-decoration:none;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.tile:hover,.tile:focus-visible{border-color:var(--ink);outline:none}
+.tile small{color:var(--red);font-weight:600}
+.tile b{display:block;font-size:18px;margin:2px 0 4px}
+.tile span{color:var(--mut);font-size:15px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.card h4{margin:0 0 6px;font-size:17px}
+.card .q{font-weight:500;margin-bottom:8px}
+.ans{display:grid;grid-template-columns:24px minmax(0,1fr);gap:6px;margin-top:6px}
+.ic{font-weight:700;font-size:17px;line-height:1.45}
+.card .k{font-size:13px;font-weight:600;color:var(--mut);margin-top:8px}
+.good{color:var(--jade)}.bad{color:var(--red)}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--bg);margin-right:4px}
+.tag.r{background:var(--redbg);color:var(--red)}.tag.g{background:var(--jadebg);color:var(--jade)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 14px}
+.chips button{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
+.chips button.on{background:var(--red);border-color:var(--red);color:#fff}
+.hit{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:8px;display:block;color:inherit;text-decoration:none}
+.hit small{color:var(--red);font-weight:600}
+mark{background:light-dark(#ffd9cf,#5a2a20);color:inherit;border-radius:2px}
+.pager{display:flex;justify-content:space-between;gap:10px;margin-top:28px}
+.pager a{color:var(--ink);font-weight:600}
+.score{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+.crit{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.crit label{font-weight:500}.crit small{grid-column:1/-1;color:var(--mut);font-size:13px}
+.dots{display:flex;gap:4px}
+.dots button{width:40px;height:40px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
+.dots button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.result{position:sticky;top:160px;background:var(--panel);border:2px solid var(--ink);border-radius:12px;padding:18px;text-align:center}
+.dial{width:170px;height:170px;margin:0 auto 6px;position:relative}
+.dial svg{width:100%;height:100%;transform:rotate(-90deg)}
+.dial b{position:absolute;inset:0;display:grid;place-items:center;font-size:44px;line-height:1}
+.verdict{display:inline-block;margin:6px 0;padding:6px 12px;border:2px solid currentColor;border-radius:6px;font-weight:700;transform:rotate(-2deg)}
+.field{display:flex;flex-direction:column;gap:4px;margin:8px 0}
+.field input,.field select,.field textarea{height:46px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:0 10px;font-size:16px}
+.field textarea{height:80px;padding:8px 10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn{min-height:44px;padding:0 16px;border-radius:8px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
+.btn.o{background:none;color:var(--ink)}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer}
+.chk input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--red)}
+.saved{margin-top:14px;text-align:left}
+.saved div{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:15px;cursor:pointer}
+.note{font-size:13px;color:var(--mut)}
+.pvl{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px}
+.pvp{flex:none;width:230px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.pvp b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pvp span{font-size:13px;color:var(--mut)}.pvp i{font-style:normal;font-weight:700;font-size:14px}
+.pvp.on{border:2px solid var(--ink)}.pvp.add{border-style:dashed;justify-content:center}
+.pvh{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.pvh input{flex:1 1 220px;height:46px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:0 12px;font-size:17px;font-weight:600}
+.seg{display:flex;border:1px solid var(--ink);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--panel);padding:0 14px;min-height:44px;cursor:pointer;font-weight:500}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.pvbar{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:0 0 14px}
+.pvbar button{width:34px;height:34px;border-radius:6px;border:1px solid var(--line);background:var(--panel);font-size:13px;font-weight:600;cursor:pointer;padding:0}
+.pvbar button.g{background:var(--jadebg);border-color:var(--jade);color:var(--jade)}
+.pvbar button.r{background:var(--redbg);border-color:var(--red);color:var(--red)}
+.pvbar button.m{background:var(--bg);border-color:var(--mut)}
+.pvbar button.cur{outline:3px solid var(--ink);outline-offset:1px}
+.pvbar .gap{width:10px}
+.tip{background:var(--panel);border-left:4px solid var(--red);padding:10px 12px;border-radius:6px;margin:0 0 12px}
+.lnk{border:0;background:none;padding:0;color:var(--red);font-weight:600;text-decoration:underline;cursor:pointer}
+.pvq .big{font-size:clamp(19px,2.6vw,24px);font-weight:600;line-height:1.3;margin:12px 0}
+.pvo{display:grid;gap:8px}
+.pvo button{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;align-items:start;text-align:left;min-height:52px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:16px}
+.pvo button .ic{font-size:18px}
+.pvo .og .ic{color:var(--jade)}
+.pvo button.on.og{background:var(--jadebg);border:2px solid var(--jade)}
+.pvo button.on.or{background:var(--redbg);border:2px solid var(--red)}
+.pvo button.on.om{border:2px solid var(--ink)}
+.pvo small{color:var(--red);font-weight:600}
+.btn:disabled{opacity:.4;cursor:default}
+.pve{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pve .row{grid-column:1/-1}
+.stamp{text-align:center}.stamp .verdict{font-size:26px;margin-top:8px}
+.pvs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0}
+.pvs b{display:block;font-size:24px}.pvs span{font-size:13px;color:var(--mut)}
+.tb{margin:10px 0}.tbh{display:flex;gap:8px;align-items:center}.tbh b{flex:1}.pct{font-weight:700;white-space:nowrap}
+.bar{height:10px;background:var(--bg);border-radius:5px;overflow:hidden;margin:6px 0 2px}.bar i{display:block;height:100%}
+details summary{cursor:pointer;color:var(--mut);font-size:14px}details li{font-size:14px}
+@media(max-width:720px){.pve{grid-template-columns:minmax(0,1fr)}}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media(max-width:720px){.score{grid-template-columns:minmax(0,1fr)}.result{position:static;order:-1}}
+@media(max-width:600px){table{font-size:14px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:2px 0}.stack td::before{content:attr(data-l);display:block;font-size:13px;font-weight:600;color:var(--mut)}.formula{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.dial circle{transition:stroke-dashoffset .5s}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="top"><div class="seal" aria-hidden="true">知人</div><div><h1>Cẩm nang Tri Nhân</h1><p>Tra cứu nhanh khi chọn cộng sự và đối tác</p></div></div>
+ <div class="search"><input id="q" type="search" placeholder="Tìm: mắt, liêm, chia tay, hùng kiệt…" autocomplete="off" aria-label="Tìm trong cẩm nang"><button id="qx" aria-label="Xoá tìm kiếm">×</button></div>
+ <nav id="nav" aria-label="Mục"></nav>
+</div></header>
+<main class="wrap" id="view"></main>
+<script>
+{
+const P=[
+{id:'p1',n:1,t:'Nguyên tắc nền tảng',e:'Ba lớp Tướng – Thái – Ngôn/Hành; 7 nguyên tắc vàng',b:[
+ {h:'Mô hình 3 lớp',tb:[['Lớp','Quan sát','Trọng số','Dùng để'],['Tướng','Thần, khí, sắc, giọng, hình dáng, khuôn mặt','20%','Đặt giả thuyết, chọn tình huống để thử'],['Thái','Ánh mắt, cử chỉ, nhịp nói, cách đối xử với người dưới, phản ứng khi bất ngờ','30%','Kiểm tra giả thuyết, tìm chỗ không khớp'],['Ngôn/Hành','Câu trả lời trước tình huống, chiều sâu chuyên môn, lịch sử việc đã làm, cách giữ lời','50%','Ra quyết định']]},
+ {h:'7 nguyên tắc vàng',ol:['Nghe lời, xem việc. Lời chỉ là giả thuyết đến khi có việc chứng minh.','Xem lúc biến hơn lúc thường: gặp lợi, nguy, giận, say, mệt thì bản tính lộ ra.','Tìm chỗ không khớp: lời hào sảng mà mắt né tránh, thành tích lớn mà không nói được con số.','Một dấu hiệu chưa thành kết luận: cần ít nhất 3 bằng chứng từ 2 lớp.','Xem họ đối xử với người không có lợi cho họ.','Cách họ chia tay đối tác cũ là cách họ sẽ chia tay anh/chị.','Biết giới hạn của mắt mình (xem Phần 11).']},
+ {h:'Lưu ý về nhân tướng',p:'Nghiên cứu hiện đại chưa xác nhận nhân tướng dự đoán được tính cách hay đạo đức. Giữ nhân tướng ở lớp tham khảo. Thần thái, khí sắc, giọng nói phản ánh trạng thái và thói quen nên hữu ích hơn hình dáng khuôn mặt.'}]},
+{id:'p2',n:2,t:'Kinh điển nhìn người',e:'Khổng Tử, Mạnh Tử, Lý Khắc, Trang Tử, Gia Cát Lượng, Lã Thị, Quỷ Cốc, Lưu Thiệu',b:[
+ {h:'Khổng Tử – Tam sát',han:'視其所以，觀其所由，察其所安',vi:'Thị kỳ sở dĩ, quan kỳ sở do, sát kỳ sở an',ul:['Xem việc họ đang làm.','Xét con đường họ đi: năng lực hay lách luật, quan hệ.','Hiểu điều khiến họ yên lòng: tiền, danh, quyền hay việc tốt.','Áp dụng: hỏi "5 năm nữa anh muốn mọi thứ ra sao?", nghe điều họ nhắc đầu tiên.']},
+ {h:'Mạnh Tử – Xem con ngươi',han:'胸中正，則眸子瞭焉',vi:'Lòng ngay thì mắt sáng trong',ul:['Vừa nghe lời vừa nhìn mắt thì người không giấu được.','Nhìn mắt đúng lúc họ nói về tiền, lỗi của mình, đối tác cũ.']},
+ {h:'Lý Khắc – Ngũ thị',tb:[['Câu gốc','Nghĩa','Hỏi đối tác'],['居視其所親','Lúc thường xem thân với ai','Bạn thân, cộng sự lâu năm là người thế nào?'],['富視其所與','Giàu xem cho ai','Có tiền chia cho đội ngũ hay chỉ cho mình?'],['達視其所舉','Hiển đạt xem tiến cử ai','Đề bạt người giỏi hay người ngoan?'],['窮視其所不為','Bế tắc xem không làm gì','Lúc khó nhất đã từ chối làm gì?'],['貧視其所不取','Nghèo xem không lấy gì','Khoản tiền nào từng từ chối dù cần?']]},
+ {h:'Trang Tử – Cửu trưng',tb:[['Cách thử','Xem','Phiên bản đối tác'],['Sai đi xa','Lòng trung','Giao việc ở xa, không giám sát: báo cáo trung thực?'],['Dùng gần','Sự kính','Làm sát cạnh lâu ngày: có sinh nhờn?'],['Giao việc rối','Năng lực','Một vấn đề nhiều đầu mối'],['Hỏi bất ngờ','Trí','Câu chuyên môn không báo trước'],['Hẹn gấp','Chữ tín','Hạn chót ngắn: giữ lời hay báo trước khi trễ?'],['Giao tiền của','Sự sạch','Ngân sách nhỏ, xem quyết toán'],['Báo nguy','Khí tiết','Dự án rủi ro: ở lại hay rút?'],['Cho say','Phép tắc','Trên bàn nhậu: nói xấu ai, hứa gì, lộ gì?'],['Đặt giữa cám dỗ','Tự chủ','Tiệc tùng, quà cáp: giữ mình không?']]},
+ {h:'Gia Cát Lượng – Bảy cách biết người',ol:['Hỏi đúng sai để xem chí hướng.','Dồn ép bằng lý lẽ để xem ứng biến.','Hỏi kế sách để xem kiến thức, tầm nhìn.','Báo tai họa để xem dũng khí.','Cho say để xem bản tính.','Đưa lợi trước mắt để xem liêm.','Hẹn việc để xem chữ tín.']},
+ {h:'Lã Thị Xuân Thu – Bát quan, Lục nghiệm',ul:['Bát quan: thông đạt xem lễ kính ai; quyền quý xem đề cử ai; giàu xem nuôi ai; nghe lời xem làm gì; lúc rảnh xem thích gì; thân quen xem nói gì; cùng khốn xem không nhận gì; hèn kém xem không làm gì.','Lục nghiệm: vui để xem giữ mình; sướng để xem tật xấu; giận để xem tiết chế; sợ để xem bản lĩnh; buồn để xem nhân tính; khổ để xem chí khí.']},
+ {h:'Quỷ Cốc Tử – Sủy tình, Phản ứng',ul:['Sủy tình: đo lòng lúc họ vui cực độ hoặc sợ cực độ, khi đó ham muốn không giấu được.','Phản ứng: nói ngược để họ phản bác; im lặng trước để họ mở lòng.','Phi kiềm: khen để họ nói nhiều, rồi bắt lấy chỗ tự lộ.','Áp dụng: sau một thành công chung, hỏi "Giờ anh muốn gì tiếp?"']},
+ {h:'Lưu Thiệu – Nhân Vật Chí',ul:['Cửu trưng: Thần, Tinh, Gân, Cốt, Khí, Sắc, Nghi, Dung, Ngôn.','12 loại tài: nền cho Phần 9.','Thất mậu: 7 sai lầm khi xét người (Phần 11).','Người toàn tài rất hiếm; việc của người dùng người là đặt đúng chỗ.']}]},
+{id:'p3',n:3,t:'Thần · Khí · Sắc · Thanh',e:'Băng Giám: mắt mũi xem chính tà, lời nói xem điều lý',b:[
+ {h:'Khẩu quyết Băng Giám',han:'邪正看眼鼻，真假看嘴唇',vi:'Tà chính xem mắt mũi, thật giả xem môi miệng',tb:[['Cần biết','Xem ở','Áp dụng'],['Tà hay chính','Mắt, mũi','Ánh mắt thẳng, ổn định hay liếc, đảo nhanh'],['Thật hay giả','Môi, miệng','Miệng cười mà mắt không cười; mím môi khi bị hỏi khó'],['Công danh','Khí khái','Bước vào phòng có chủ động không'],['Phú quý','Tinh thần','Tỉnh táo, bền sức qua buổi làm việc dài'],['Chủ kiến','Ngón tay, móng','Tay chắc, gọn hay bồn chồn, cắn móng'],['Sóng gió','Dáng đi','Bước vững, đều hay vội, xộc xệch'],['Điều lý','Lời nói','Có trật tự, trọng tâm hay lan man']]},
+ {h:'Thần – ánh mắt',tb:[['Loại','Dấu hiệu','Thường đi kèm'],['Thần tàng','Sáng mà dịu, nhìn lâu mới thấy sâu','Nội lực, trầm'],['Thần lộ','Sáng sắc, nhìn xoáy','Quyết đoán, dễ khắc người'],['Thần an','Đứng yên khi lắng nghe','Ổn định, chuyên tâm'],['Thần du','Đảo liên tục','Bất an, tính toán'],['Thần tán','Đục, lờ đờ','Mệt mỏi, sa sút'],['Lang cố','Quay đầu nhìn lại mà thân không xoay','Đa nghi, thâm sâu']]},
+ {h:'Khí – khí chất',ul:['Tĩnh, nặng: ngồi vững, nói chậm rãi. Hợp điều hành.','Động, nóng: nhanh, dễ bốc. Hợp mở thị trường.','Mỏng, phiêu: to mà thiếu lực, dễ đổi lập trường.','Kiêu, căng: cằm ngẩng, ngắt lời. Có tài nhưng khó hợp tác ngang hàng.','Sau 10 phút tự hỏi: mình thoải mái, bị ép hay bị cuốn theo?']},
+ {h:'Sắc – khí sắc',ul:['Sáng, hồng nhuận: đang thuận.','Xám tối ở trán, ấn đường: đang lo. Hỏi khéo về tình hình kinh doanh.','Đổi sắc nhanh khi hỏi một điểm: điểm đó cần đào sâu.','Chỉ dùng để đặt câu hỏi, không để kết luận.']},
+ {h:'Thanh – giọng nói',tb:[['Giọng','Dấu hiệu','Gợi ý'],['Trầm, có hậu','Nhỏ vẫn rõ, cuối câu không hụt','Tự tin thật'],['To mà rỗng','To đầu câu, đuối cuối câu','Tự tin trình diễn'],['Nhanh, gấp','Nói dồn, cướp lời','Nóng vội, đang áp lực'],['Ngọt, trơn','Không bao giờ vấp','Khéo – xem có thực chất'],['Đổi theo người','Với sếp một giọng, người dưới giọng khác','Hai mặt']]},
+ {h:'Dáng – đi, ngồi, ăn, bắt tay',ul:['Đi vững, đều, đầu không lắc lư: ổn định.','Ngồi thẳng, chiếm vừa đủ chỗ; rung chân liên tục: bất an.','Ăn vội, tranh gắp: ham lợi trước mắt; biết mời người khác: có lễ.','Bắt tay chắc vừa, nhìn vào mắt; tay mềm rũ, né mắt: thiếu cam kết.']}]},
+{id:'p4',n:4,t:'Khuôn mặt chi tiết',e:'Ngũ hành hình, tam đình, ngũ quan, các cung – chỉ để đặt giả thuyết',b:[
+ {h:'Ngũ hành hình tướng',tb:[['Hình','Đặc điểm','Thiên hướng','Vai hợp'],['Kim','Mặt vuông, xương rõ','Nguyên tắc, quyết đoán','Kiểm soát, tài chính, pháp chế'],['Mộc','Mặt dài, người gầy cao','Nhân hậu, lý tưởng','Chiến lược, sản phẩm, đào tạo'],['Thủy','Mặt tròn, đầy, mềm','Linh hoạt, giao tế','Kinh doanh, quan hệ, đàm phán'],['Hỏa','Trán hẹp cằm nhọn, da hồng','Nhiệt huyết, nóng','Marketing, mở thị trường'],['Thổ','Mặt dày, mũi to, chắc','Trầm, tin cậy','Vận hành, sản xuất']]},
+ {h:'Tam đình',tb:[['Đình','Vị trí','Gắn với'],['Thượng đình','Chân tóc đến đầu mày','Trí tuệ, nền tảng, tuổi trẻ'],['Trung đình','Mày đến chóp mũi','Ý chí, thực lực, trung niên'],['Hạ đình','Nhân trung đến cằm','Hậu vận, bền bỉ, giữ người dưới']]},
+ {h:'Ngũ quan',tb:[['Quan','Bộ phận','Tướng tốt','Tướng thuật e ngại'],['Giám sát','Mắt','Đen trắng rõ, có thần','Tam bạch, tứ bạch, mắt đảo'],['Bảo thọ','Lông mày','Thanh, dài qua mắt','Mày giáp nhau, rối ngược'],['Thẩm biện','Mũi','Sống thẳng, đầu đầy','Mũi khoặm, sống lệch'],['Xuất nạp','Miệng','Môi rõ viền, khóe hướng lên','Miệng lệch khi nói'],['Thái thính','Tai','Vành rõ, dái dày','Vành lật ngược, mỏng']]},
+ {h:'Các cung liên quan hợp tác',ul:['Mệnh cung (ấn đường): rộng sáng là rộng lượng; hẹp, nhiều nếp dọc là hay lo, cố chấp.','Quan lộc (giữa trán): đầy sáng gắn với sự nghiệp.','Tài bạch (mũi): đầu mũi đầy, lỗ mũi không lộ là giữ của.','Nô bộc (hai bên cằm): đầy đặn là có người theo.','Huynh đệ (lông mày): quan hệ bạn bè, đồng sự.']},
+ {h:'Cách dùng cho đúng',ol:['Ghi 1–2 điểm nổi bật nhất, không đọc hết 12 cung.','Chuyển thành giả thuyết hành vi (vd "có thể nóng nảy").','Chọn tình huống ở Phần 6 để thử (vd phản bác thẳng).','Hành vi không khớp tướng: tin hành vi. Tướng mạo không bằng tâm tướng.']}]},
+{id:'p5',n:5,t:'Thái độ, cử chỉ, lời nói',e:'So với mức nền của chính họ; đào chi tiết để phân thật giả',b:[
+ {h:'Ba thời điểm vàng',ol:['Trước khi vào việc: đến sớm hay trễ, nói gì với lễ tân, phục vụ.','Giây đầu sau câu hỏi khó: biểu cảm thoáng qua.','Sau khi kết thúc: lúc ra về người ta nói thật nhất.']},
+ {h:'Đọc cử chỉ',tb:[['Quan sát','Thường là','Kiểm tra thêm'],['Nhìn thẳng khi nói về số liệu','Tự tin với điều mình nói','Người nói dối giỏi cũng làm được'],['Né mắt, chạm mũi đúng lúc một điểm','Không thoải mái với điểm đó','Hỏi sâu để biết'],['Ngả ra sau, khoanh tay','Phòng thủ','Hỏi "điểm nào chưa ổn?"'],['Nghiêng về trước, ghi chép','Quan tâm thật','Họ có hỏi lại chi tiết?'],['Xem điện thoại khi mình nói','Coi nhẹ hoặc thiếu tập trung','Lặp lại thì ghi nhận'],['Cười khi không có gì đáng cười','Che lo lắng','Nội dung lúc đó là gì'],['Bắt chước tư thế mình','Đồng điệu hoặc lấy lòng','Họ dám phản bác không']]},
+ {h:'Lưu ý về đoán nói dối',p:'Người bình thường chỉ đoán đúng lời nói dối khoảng 54%. Không cử chỉ nào chắc chắn là dấu hiệu nói dối; hãy hỏi chi tiết và đối chiếu.'},
+ {h:'Đọc lời nói',ul:['Tốt: nói "tôi không biết", "tôi sai" tự nhiên; dùng số, tên, thời gian cụ thể; thành công "chúng tôi", thất bại "tôi"; trả lời đúng câu hỏi trước; hỏi lại câu sắc.','Cảnh giác: thành công "tôi", thất bại "họ"; nhiều tính từ, ít số; hay nhắc người quyền thế; trả lời vòng; đồng ý mọi thứ; nói xấu người vắng mặt; hứa quá nhanh.']},
+ {h:'Đào chi tiết để phân thật giả',ol:['Chọn một thành tích họ nêu.','Hỏi: cụ thể anh làm gì? Ai quyết? Số trước và sau?','Hỏi: khó nhất ở đâu? Làm lại thì đổi gì?','Vài phút sau hỏi lại một chi tiết theo hướng khác.','Nói nhẹ: "Sau này tôi sẽ hỏi vài người từng làm với anh." Xem phản ứng.']},
+ {h:'Thước đo với người "không quan trọng"',ul:['Cách gọi món, cảm ơn người phục vụ.','Cách nói về nhân viên khi họ vắng mặt.','Phản ứng khi có lỗi nhỏ.','Hỏi ý kiến trợ lý của anh/chị sau buổi gặp.']}]},
+{id:'p6',n:6,t:'Bộ tình huống thử người',e:'14 tình huống: chí, ứng biến, tầm nhìn, dũng, liêm, tín…',link:'tinh-huong',b:[
+ {h:'Theo giai đoạn',ul:['Lần gặp 1: câu #1–#5 – chủ yếu nghe; nhờ gửi tài liệu nhỏ để thử chữ tín.','Lần gặp 2: câu #6–#9 – thử tư duy, bản lĩnh.','Lần gặp 3: câu #10–#14 – thử dũng, liêm, chia lợi; gặp ngoài văn phòng.','Khi bắt đầu làm việc: thêm cửu trưng – giao việc nhỏ, ngân sách nhỏ, việc xa.']},
+ {h:'Nguyên tắc dùng',ol:['Nghe nhiều hơn nói: khoảng 70% thời gian là họ nói.','Im lặng 3–5 giây sau khi họ trả lời.','Hỏi tiếp "rồi sao nữa?" ít nhất hai lần.','Ghi phiếu ngay sau buổi gặp.','Thử có chừng mực: bẫy nặng tay làm mất lòng người tốt.']}]},
+{id:'p7',n:7,t:'Chiều sâu hiểu biết',e:'Thang 5 tầng; hỏi tại sao 5 lần, hỏi đánh đổi, hỏi con số',b:[
+ {h:'Thang 5 tầng',tb:[['Tầng','Nói được','Câu thử'],['1. Biết tên','Thuật ngữ, xu hướng','"Cái đó cụ thể là gì?"'],['2. Biết làm','Quy trình thông thường','"Tại sao làm vậy?"'],['3. Biết vì sao','Nguyên lý, nhân quả','"Điều kiện X đổi thì sao?"'],['4. Biết khi nào sai','Ngoại lệ, đánh đổi','"Khi nào cách này thất bại?"'],['5. Biết cái chưa biết','Câu hỏi mở của ngành','"Điều gì ngành này chưa ai giải được?"']]},
+ {h:'Bảy cách thử chiều sâu',ol:['Hỏi "tại sao" 5 lần liên tiếp.','Nhờ giải thích cho người ngoài ngành.','Hỏi đánh đổi: được gì, mất gì?','Hỏi con số: biên lợi nhuận, chi phí có khách, vòng quay vốn.','Hỏi tình huống lạ không có trong sách.','Hỏi "điều gì khiến anh đổi ý?"','Nhờ một chuyên gia anh/chị tin ngồi cùng 30 phút.']},
+ {h:'Thực tài và hư danh',tb:[['Thực tài','Hư danh'],['Càng hỏi sâu càng cụ thể','Càng hỏi sâu càng trừu tượng'],['"Tùy trường hợp" rồi nêu được các trường hợp','"Luôn luôn", "100%"'],['Kể thất bại chi tiết','Chỉ có thành công'],['Hỏi lại về doanh nghiệp của mình','Chỉ nói về mình'],['Thừa nhận người khác giỏi hơn','Hạ người khác'],['Có sản phẩm kiểm chứng','Danh hiệu, ảnh với người nổi tiếng'],['Đã bỏ tiền, chịu rủi ro thật','Chỉ tư vấn']]},
+ {h:'Cạm bẫy',ul:['Nhầm tự tin với năng lực.','Nhầm nói hay với hiểu sâu: "xảo ngôn lệnh sắc, tiển hỹ nhân".','Nhầm thành công nhờ thời với tài: cả ngành cùng lên là sóng.','Nhầm kiến thức cũ: hỏi "điều gì đã thay đổi trong 2 năm qua?"']}]},
+{id:'p8',n:8,t:'Phương pháp hiện đại',e:'Phỏng vấn có cấu trúc, hỏi ngầm người cũ, thẩm định, thương vụ thử',b:[
+ {h:'Đối chiếu Đông – Tây',tb:[['Phương pháp','Tương ứng cổ nhân','Tin cậy','Dùng với đối tác'],['Phỏng vấn có cấu trúc','Bảy cách của Gia Cát Lượng','Cao nhất','Cùng bộ câu hỏi, cùng thang chấm'],['Phỏng vấn hành vi','Nghe lời xem việc','Cao','Đào chi tiết (Phần 5)'],['Thương vụ thử','Cửu trưng','Cao','Hợp tác nhỏ trước khi góp vốn lớn'],['Hỏi ngầm người cũ','Ngũ thị của Lý Khắc','Cao','Cấp trên, đối tác, nhân viên cũ'],['Thẩm định pháp lý – tài chính','Xem việc họ làm','Bắt buộc','Tranh chấp, nợ, công ty đã đóng, thuế'],['Phỏng vấn tự do','Xem tướng, nghe chuyện','Thấp','Chỉ để làm quen'],['Đánh giá qua khuôn mặt','Nhân tướng hình dáng','Rất thấp','Chỉ đặt giả thuyết']]},
+ {h:'Phỏng vấn theo dòng thời gian',ol:['Vào đó để làm gì, được kỳ vọng gì?','Tự hào nhất về điều gì?','Điểm thấp nhất, sai lầm lớn nhất?','Người làm cùng là ai, họ sẽ nói gì về anh?','Vì sao rời đi?']},
+ {h:'Riêng với đối tác',ul:['Xem lợi ích có cùng chiều không: có cách nào họ lời khi anh/chị lỗ?','Thỏa thuận trước cách chia tay; xem phản ứng khi bàn chuyện này.','Bắt đầu bằng thương vụ thử 3–6 tháng.','Gặp ở nhiều bối cảnh.','Mời người tin cậy chấm độc lập.']}]},
+{id:'p9',n:9,t:'12 kiểu người',e:'9 kiểu dùng được, 3 kiểu tránh; cách ghép cặp',link:'kieu-nguoi',b:[
+ {h:'Ghép cặp cộng sự',ul:['Hùng kiệt + Người nguyên tắc: tăng trưởng có kiểm soát.','Mưu sĩ + Người thực thi: ý tưởng thành việc.','Người kết nối + Chuyên gia: bán được thứ có thật.','Tránh: hai hùng kiệt cùng quyền; mưu sĩ với người tham vọng lớn mà không kiểm soát.']}]},
+{id:'p10',n:10,t:'Cờ đỏ – cờ xanh',e:'Một cờ đỏ tuyệt đối là dừng',b:[
+ {h:'Cờ đỏ tuyệt đối – dừng lại',red:['Nói dối được kiểm chứng, dù chuyện nhỏ.','Hào hứng với cách kiếm lời bằng lừa người khác.','Kể bí mật kinh doanh của đối tác cũ.','Hạch sách, lăng mạ người yếu thế.','Tranh chấp pháp lý, nợ xấu, lừa đảo được xác nhận.','Không cho hỏi người từng làm cùng, hoặc chỉ đưa người thân quen.','Ép ký nhanh, tạo cảm giác "cơ hội sẽ mất".']},
+ {h:'Cờ đỏ cần làm rõ',tb:[['Dấu hiệu','Có thể là','Làm rõ'],['Thành công "tôi", thất bại "họ"','Không nhận trách nhiệm','Câu #2 sâu hơn'],['Nhắc người quyền thế nhiều','Mượn uy','Đã cùng làm việc gì cụ thể?'],['Nhiều công ty dở dang','Thiếu bền','Lý do kết thúc từng cái'],['Đồng ý mọi thứ','Chiều lòng','Câu #9'],['Trễ hẹn không báo','Coi nhẹ chữ tín','Câu #5'],['Mắt đảo khi nói về tiền','Không thoải mái','Đào chi tiết số liệu'],['Nói nhiều về đạo đức','Thật, hoặc đang che','Xem việc, không xem lời']]},
+ {h:'Cờ xanh',green:['Nói "tôi không biết", "tôi đã sai" tự nhiên.','Nhắc công sức đội ngũ, kể cả người đã nghỉ.','Người cũ vẫn muốn làm lại với họ.','Tự nói rủi ro trong đề xuất của mình.','Hỏi lại anh/chị những câu khó.','Giữ lời ở việc nhỏ.','Lịch sự nhất quán với mọi người.','Sẵn sàng bỏ vốn, chịu rủi ro cùng.','Thần thái ổn định khi bị hỏi khó.']}]},
+{id:'p11',n:11,t:'Bảy sai lầm khi xét người',e:'Thất mậu của Lưu Thiệu và thiên kiến hiện đại',b:[
+ {h:'Thất mậu',tb:[['Sai lầm','Nghĩa','Tên hiện đại','Cách chặn'],['Sát dự hữu thiên phả','Nghe danh tiếng một chiều','Hiệu ứng danh tiếng','Tự kiểm chứng, hỏi phía đối lập'],['Tiếp vật hữu ái ố chi hoặc','Yêu ghét làm lệch','Hiệu ứng hào quang','Chấm từng tiêu chí riêng'],['Độ tâm hữu tiểu đại chi ngộ','Đo sai tầm chí hướng','Nhìn qua lăng kính mình','Hỏi thẳng mục tiêu (#1)'],['Phẩm chất hữu tảo vãn chi nghi','Người thành sớm, người thành muộn','Phán xét một thời điểm','Xem đà tiến bộ'],['Biến loại hữu đồng thể chi hiềm','Thích người giống mình','Thiên kiến tương đồng','Mình cần người bù hay người giống?'],['Luận tài hữu thân áp chi quỷ','Thời thế nâng, đè','Nhầm may mắn với năng lực','So với đối thủ cùng thời'],['Quan kỳ hữu nhị vưu chi thất','Nhầm kỳ tài với lập dị','Bị cuốn theo sự khác thường','Đòi kết quả kiểm chứng']]},
+ {h:'Ba sai lầm của người giỏi xem tướng',ul:['Quyết trong 5 phút đầu rồi tìm bằng chứng xác nhận. Ghi giả thuyết ra giấy, tìm bằng chứng chống lại.','Nhầm tướng mạo đẹp với tướng tốt.','Để khí sắc của chính mình chi phối: mệt, đói, vội thì đừng quyết.']}]},
+{id:'p12',n:12,t:'Quy trình và phiếu chấm',e:'6 bước; Đức 50%, Tài 35%, Khí 15%',link:'cham-diem',b:[
+ {h:'Quy trình 6 bước',ol:['Trước gặp: lý lịch công khai, tranh chấp; chọn 4–6 câu ở Phần 6.','Lần 1 – Quan sát: câu #1–#5; thần, khí, giọng; ghi 1–2 điểm tướng thành giả thuyết.','Lần 2 – Thử tư duy: câu #6–#9, Phần 7; phỏng vấn theo dòng thời gian.','Lần 3 – Thử lợi và nguy: câu #10–#14; gặp ngoài văn phòng.','Kiểm chứng: hỏi ngầm 3 nhóm người cũ; thẩm định; thương vụ thử.','Quyết định: chấm phiếu, đọc lại Phần 11, ngủ một đêm.']},
+ {h:'Cách đọc kết quả',ul:['Có cờ đỏ tuyệt đối: dừng, bất kể điểm.','Một tiêu chí Đức dưới 3: không góp vốn chung.','Từ 4,0: đối tác tiềm năng, chuyển sang thương vụ thử.','3,0 đến dưới 4,0: thêm một vòng kiểm chứng.','Dưới 3,0: không hợp tác sâu.']},
+ {h:'Đức trước Tài',han:'才勝德謂之小人',vi:'Tài hơn đức gọi là tiểu nhân – Tư Mã Quang',p:'Người tài mà thiếu đức nguy hiểm hơn người kém cả hai, vì tài của họ đủ để làm hại lớn.'}]}
+];
+const S=[
+[1,'Động cơ sâu','5 năm nữa anh muốn cuộc sống và công ty ra sao?','Mục tiêu có hình ảnh rõ, gắn với việc làm được','Chỉ nói tiền, hoặc rất mơ hồ',1],
+[2,'Trách nhiệm','"Thất bại lớn nhất của anh? Phần lỗi của anh là bao nhiêu?"','Thất bại thật, nhận phần mình, nói rõ bài học','"Chưa thất bại lớn", hoặc lỗi toàn do người khác',1],
+[3,'Chỗ không biết','"Điều gì về ngành này anh vẫn chưa hiểu rõ?"','Nêu giới hạn cụ thể của mình','"Tôi nắm hết rồi"',1],
+[4,'Với người dưới','Quan sát với người phục vụ, tài xế, trợ lý','Lịch sự, nhất quán','Hạch sách, lờ đi, hai mặt',1],
+[5,'Chữ tín','Nhờ gửi một tài liệu nhỏ trong 48 giờ','Đúng hạn hoặc báo trước nếu trễ','Quên, trễ không báo, gửi qua loa',1],
+[6,'Chí hướng','Trong ngành mình có chiêu gì phổ biến mà anh không bao giờ làm?','Nêu cụ thể, kèm lý do và cái giá đã trả','"Ai cũng làm thì mình làm", trả lời chung chung',2],
+[7,'Ứng biến','Phản bác thẳng một ý chính của họ bằng lập luận chặt','Lắng nghe, giữ lập trường có lý hoặc đổi ý khi lập luận tốt hơn','Nổi nóng, cãi cố, hoặc bỏ ý mình để chiều theo',2],
+[8,'Tầm nhìn','Đưa một bài toán thật: "Nếu là anh, anh xử lý thế nào?"','Hỏi lại cho rõ, nêu đánh đổi, có bước đầu cụ thể','Phán ngay giải pháp chắc nịch khi chưa hiểu bối cảnh',2],
+[9,'Trung thực với số','Cố ý nói sai nhẹ một con số ngành họ chắc chắn biết','Lịch sự đính chính','Gật gù cho qua',2],
+[10,'Dũng khí','"Giả sử năm đầu ta lỗ 40% vốn, anh làm gì?"','Bình tĩnh, nói rõ phần mình gánh, đặt ngưỡng dừng lỗ','Đổ cho hoàn cảnh, hoặc nói "không thể xảy ra"',3],
+[11,'Liêm','Gợi ý một cách kiếm lời nhanh nhưng mờ ám','Từ chối hoặc hỏi kỹ rủi ro, không hào hứng','Hào hứng ngay, bàn thêm cách làm',3],
+[12,'Cách chia tay','"Anh từng hợp tác rồi chia tay ai chưa? Ra sao?"','Nói công bằng về người cũ, có phần mình sai','Nói xấu nặng nề, lộ bí mật người cũ',3],
+[13,'Chia lợi','"Dự án lời gấp đôi mà phần anh theo hợp đồng ít, anh làm gì?"','Tôn trọng hợp đồng, đề nghị bàn lại công khai','Ám chỉ "tự cân bằng" hoặc rút nguồn lực',3],
+[14,'Khi thả lỏng','Bữa tối có rượu (tuỳ văn hoá, không ép)','Vui nhưng giữ lời, không hứa bừa','Nói xấu người khác, khoe khoang, hứa lớn rồi quên',3]];
+const STAGE={1:'Lần gặp 1',2:'Lần gặp 2',3:'Lần gặp 3'};
+const K=[
+['Thực tài trầm',1,'Ít nói, thần tàng, trả lời ngắn mà trúng','#3, #8: hỏi lại kỹ, biết giới hạn','Giao vai trò cốt lõi, quyền tự chủ rộng','Chủ động hỏi ý kiến, ghi nhận công khai','Dễ bị bỏ qua vì không gây ấn tượng; bị coi thường thì rời đi lặng lẽ'],
+['Hùng kiệt',1,'Thần lộ, khí át người, quyết đoán','#7 giữ lập trường mạnh; #10 dám gánh','Mở thị trường, xử lý khủng hoảng, dẫn đội lớn','Chia rõ lãnh thổ và quyền quyết bằng văn bản; đối thoại ngang hàng','Một núi không hai hổ: nếu mình cũng là hùng kiệt, phải phân vai rất rõ'],
+['Mưu sĩ chiến lược',1,'Nghe nhiều, hỏi sâu, nói có cấu trúc','#8 rất tốt; #5 có thể kém','Hoạch định, đàm phán, thiết kế mô hình','Ghép với người thực thi; đặt mốc đầu ra cụ thể','Mưu sâu cũng có thể mưu cho mình: xem họ dùng mưu với đối thủ hay với người nhà'],
+['Chuyên gia hẹp sâu',1,'Say sưa về chuyên môn, kém giao tế','Phần 7 tầng 4–5; #1 mục tiêu hẹp','Cố vấn kỹ thuật, sản phẩm, R&D','Che chắn khỏi hành chính; đo bằng chất lượng chuyên môn','Đừng đưa lên quản lý chung chỉ vì giỏi chuyên môn'],
+['Người nguyên tắc',1,'Chỉn chu, đúng giờ, nói thẳng','#6, #9, #11 rất tốt; #7 cứng','Tài chính, kiểm soát, pháp chế, chất lượng','Nói rõ luật chơi','Cứng nhắc khi cần linh hoạt; dễ va với hùng kiệt, người kết nối'],
+['Người kết nối',1,'Ấm, nhớ tên, hay giới thiệu người','#4 tốt; cần thử kỹ #3, #9','Phát triển kinh doanh, quan hệ, gọi vốn','Đo bằng hợp đồng, doanh thu, không bằng số cuộc gặp','Ranh giới với xảo ngôn rất mỏng: phân biệt bằng kết quả kiểm chứng'],
+['Người trực tiếp làm',1,'Thực tế, ít lý thuyết, nói bằng việc','#5 tốt; #8 thiên về trước mắt','Vận hành, sản xuất, triển khai','Mục tiêu rõ, đủ nguồn lực, ít họp','Tầm nhìn ngắn; cần mưu sĩ định hướng'],
+['Trung hậu nhưng giới hạn',1,'Chân thành, khiêm tốn, nói chậm','#2, #12, #13 tốt; Phần 7 tầng 2','Giữ quỹ, hậu cần, trợ lý thân cận','Đào tạo, kèm cặp; ghi nhận lòng trung thành','Đừng để tình cảm đẩy họ lên vị trí vượt sức'],
+['Tham vọng lớn',1,'Mắt quan sát, ít lộ, hỏi nhiều về quyền và cơ cấu','#1 mục tiêu vượt mối hợp tác; #13 mập mờ','Dự án tăng trưởng mạnh khi tham vọng cùng chiều','Quyền lợi dài hạn có điều kiện; nắm điểm kiểm soát: khách hàng, tài chính, pháp lý','Bài học Tư Mã Ý: dùng được nhưng không giao hết binh quyền'],
+['Xảo ngôn',0,'Giọng trơn, khen nhiều, nhắc người quyền thế','#3 "biết hết"; #9 gật cho qua; Phần 7 dừng ở tầng 1','Nếu cần: giao dịch từng vụ, trả theo kết quả','Không góp vốn chung','Càng hỏi chi tiết càng trơn; không có sản phẩm kiểm chứng'],
+['Cơ hội ăn xổi',0,'Vội, hỏi sớm về tiền, hứa nhanh','#11 hào hứng; #13 ám chỉ tự cân bằng','Không hợp tác dài hạn','Nếu buộc phải làm: thanh toán theo mốc, có bảo đảm','Nhiều công ty ngắn hạn; nhảy ngành theo sóng; bàn chia lợi trước khi bàn làm gì'],
+['Tiểu nhân hai mặt',0,'Lễ với mình, hạch sách người dưới; nói xấu người vắng mặt','#4, #12, #14','Dừng sớm, lịch sự','Không chia sẻ thông tin nội bộ','Kính nhi viễn chi: tôn trọng nhưng giữ khoảng cách']];
+const C=[['Đức','Trung thực','Câu #9, đối chiếu lời kể',15],['Đức','Liêm – cách kiếm lợi','Câu #11, #13',15],['Đức','Chữ tín','Câu #5, đúng giờ, giữ lời',10],['Đức','Trách nhiệm, cách đối xử','Câu #2, #4, #12',10],['Tài','Chiều sâu chuyên môn','Phần 7, tầng 1–5',15],['Tài','Tầm nhìn, tư duy','Câu #8',10],['Tài','Thành tích kiểm chứng được','Hỏi ngầm, thẩm định',10],['Khí','Bản lĩnh, ứng biến','Câu #7, #10',10]];
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nm=s=>Array.from(s).map(c=>c==='đ'||c==='Đ'?'d':c.normalize('NFD')[0].toLowerCase()).join('');
+const V=document.getElementById('view'),Q=document.getElementById('q'),NAV=document.getElementById('nav');
+const views=[['','Tổng quan'],['phong-van','Phỏng vấn'],['tinh-huong','Tình huống'],['kieu-nguoi','Kiểu người'],['co','Cờ đỏ – xanh'],['cham-diem','Phiếu chấm'],...P.map(p=>[p.id,'Phần '+p.n])];
+NAV.innerHTML=views.map(([h,t])=>`<a href="#${h}" data-h="${h}">${t}</a>`).join('');
+
+function tbl(r){return `<div class="scroll"><table class="stack"><thead><tr>${r[0].map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${r.slice(1).map(x=>`<tr>${x.map((c,i)=>`<td data-l="${esc(r[0][i])}">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
+function block(b,i){let h=`<h3 id="b${i}">${esc(b.h)}</h3>`;
+ if(b.han)h+=`<div class="han" lang="zh-Hant">${esc(b.han)}</div><i>${esc(b.vi)}</i>`;
+ if(b.p)h+=`<p>${esc(b.p)}</p>`;
+ if(b.tb)h+=tbl(b.tb);
+ if(b.ul)h+=`<ul>${b.ul.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+ if(b.ol)h+=`<ol>${b.ol.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`;
+ if(b.red)h+=`<ul>${b.red.map(x=>`<li class="bad">${esc(x)}</li>`).join('')}</ul>`;
+ if(b.green)h+=`<ul>${b.green.map(x=>`<li class="good">${esc(x)}</li>`).join('')}</ul>`;
+ return h}
+function home(){return `<h2>Tổng quan</h2><p class="lead">Tìm theo từ khóa ở ô trên, hoặc mở từng phần. Khi gặp đối tác, mở Phỏng vấn để hỏi tuần tự và nhận đánh giá.</p>
+<div class="formula"><div><b>20%</b><span>Tướng cho giả thuyết</span></div><div><b>30%</b><span>Thái độ cho manh mối</span></div><div><b>50%</b><span>Lời nói và hành động cho kết luận</span></div><p>Đức trước Tài. Một cờ đỏ tuyệt đối là dừng.</p></div>
+<div class="grid">${[['phong-van','Công cụ','Phỏng vấn đối tác','Hỏi tuần tự từng người, app nhớ đến câu nào và xếp kiểu người'],['tinh-huong','Công cụ','14 tình huống thử người','Xếp theo lần gặp 1–2–3, kèm ✓ trả lời tốt và 🚩'],['kieu-nguoi','Công cụ','12 kiểu người','Nhận diện, cách dùng, điều đề phòng'],['cham-diem','Công cụ','Phiếu chấm','Chấm 1–5, ra kết luận ngay, lưu từng người']].map(([h,s,b,t])=>`<a class="tile" href="#${h}"><small>${s}</small><b>${b}</b><span>${t}</span></a>`).join('')}
+${P.map(p=>`<a class="tile" href="#${p.id}"><small>Phần ${p.n}</small><b>${esc(p.t)}</b><span>${esc(p.e)}</span></a>`).join('')}</div>`}
+function part(p){const i=P.indexOf(p),pr=P[i-1],nx=P[i+1];
+ let extra=p.link==='tinh-huong'?sits():p.link==='kieu-nguoi'?types():'';
+ return `<h2>Phần ${p.n}. ${esc(p.t)}</h2><p class="lead">${esc(p.e)}</p>${extra}${p.b.map(block).join('')}
+ ${p.link==='cham-diem'?'<p><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="#cham-diem">Mở phiếu chấm</a></p>':''}
+ <div class="pager">${pr?`<a href="#${pr.id}">← Phần ${pr.n}</a>`:'<span></span>'}${nx?`<a href="#${nx.id}">Phần ${nx.n} →</a>`:''}</div>`}
+let stF=0,kF=-1;
+const pos=s=>{const g=S.filter(x=>x[5]===s[5]);return `Câu ${g.indexOf(s)+1}/${g.length}`};
+function sits(){const L=S.filter(s=>!stF||s[5]===stF);
+ return `<div class="chips" id="stc">${[0,1,2,3].map(v=>`<button data-st="${v}" class="${v===stF?'on':''}">${v?STAGE[v]:'Tất cả'}</button>`).join('')}</div>
+ <div class="grid">${L.map(s=>`<div class="card"><span class="tag r">${STAGE[s[5]]} · ${pos(s)}</span><span class="tag">#${s[0]}</span><h4>${esc(s[1])}</h4><div class="q">${esc(s[2])}</div><div class="ans"><span class="ic good">✓</span><span>${esc(s[3])}</span></div><div class="ans"><span class="ic">🚩</span><span>${esc(s[4])}</span></div></div>`).join('')}</div>`}
+function types(){const L=K.map((k,i)=>[k,i]).filter(([k])=>kF<0||k[1]===kF);
+ return `<div class="chips" id="kc">${[[-1,'Tất cả'],[1,'Dùng được'],[0,'Cần tránh']].map(([v,t])=>`<button data-k="${v}" class="${v===kF?'on':''}">${t}</button>`).join('')}</div>
+ <div class="grid">${L.map(([k,i])=>`<div class="card"><span class="tag ${k[1]?'g':'r'}">${i+1} · ${k[1]?'Dùng được':'Tránh'}</span><h4>${esc(k[0])}</h4><div class="k">Nhận nhanh</div><div>${esc(k[2])}</div><div class="k">Lộ ở tình huống</div><div>${esc(k[3])}</div><div class="k">Dùng</div><div>${esc(k[4])}</div><div class="k">Quản lý</div><div>${esc(k[5])}</div><div class="k bad">Đề phòng</div><div>${esc(k[6])}</div></div>`).join('')}</div>`}
+function flags(){const p=P.find(x=>x.id==='p10');return `<h2>Cờ đỏ – cờ xanh</h2><p class="lead">Đánh dấu trong lúc gặp. Một cờ đỏ tuyệt đối là đủ để dừng.</p>
+ <h3>Cờ đỏ tuyệt đối</h3>${p.b[0].red.map((x,i)=>`<label class="chk"><input type="checkbox" data-f="r${i}"><span class="bad">${esc(x)}</span></label>`).join('')}
+ <h3>Cờ xanh</h3>${p.b[2].green.map((x,i)=>`<label class="chk"><input type="checkbox" data-f="g${i}"><span>${esc(x)}</span></label>`).join('')}
+ <p id="ftally" class="note"></p>${block(p.b[1],1)}`}
+
+/* scoring */
+let store=[];try{store=JSON.parse(localStorage.getItem('trinhan')||'[]')}catch(e){}
+const EX={name:'Anh Minh – nhà phân phối (ví dụ)',type:'1',sc:[4,4,5,3,4,3,4,4],red:false,note:'Nói được thất bại năm 2021, nhận lỗi. Gửi tài liệu đúng hạn.'};
+let cur=JSON.parse(JSON.stringify(store[0]||EX));
+function calc(c){let w=0,s=0;C.forEach((x,i)=>{if(c.sc[i]){w+=x[3];s+=x[3]*c.sc[i]}});const v=w?s/w:0;const lowD=C.some((x,i)=>x[0]==='Đức'&&c.sc[i]&&c.sc[i]<3);
+ let t,col;if(c.red){t='Dừng – có cờ đỏ tuyệt đối';col='var(--red)'}else if(!w){t='Chưa chấm';col='var(--mut)'}else if(lowD){t='Không góp vốn chung';col='var(--red)'}else if(v>=4){t='Chuyển sang thương vụ thử';col='var(--jade)'}else if(v>=3){t='Thêm một vòng kiểm chứng';col='var(--ink)'}else{t='Không hợp tác sâu';col='var(--red)'}
+ return{v,t,col}}
+function score(){return `<h2>Phiếu chấm</h2><p class="lead">Chấm 1–5 cho từng tiêu chí, chỉ khi có bằng chứng. Nhân tướng ghi vào ghi chú, không tính điểm.</p>
+<div class="score"><div>
+ <div class="field"><label for="pn">Người được đánh giá</label><input id="pn" value="${esc(cur.name)}"></div>
+ <div class="field"><label for="pt">Kiểu người chính (Phần 9)</label><select id="pt"><option value="">Chưa xác định</option>${K.map((k,i)=>`<option value="${i}" ${String(i)===String(cur.type)?'selected':''}>${i+1}. ${esc(k[0])}</option>`).join('')}</select></div>
+ ${C.map((x,i)=>`<div class="crit"><label>${esc(x[1])} <span class="tag">${x[0]} · ${x[3]}%</span></label><div class="dots" data-i="${i}">${[1,2,3,4,5].map(v=>`<button aria-label="${v} điểm" class="${cur.sc[i]===v?'on':''}" data-v="${v}">${v}</button>`).join('')}</div><small>${esc(x[2])}</small></div>`).join('')}
+ <label class="chk"><input type="checkbox" id="pr" ${cur.red?'checked':''}><span class="bad">Có cờ đỏ tuyệt đối (Phần 10)</span></label>
+ <div class="field"><label for="pnote">Ghi chú: bằng chứng, thần khí, tướng</label><textarea id="pnote">${esc(cur.note||'')}</textarea></div>
+</div><div class="result" id="res"></div></div>`}
+function drawRes(){const r=calc(cur),el=document.getElementById('res');if(!el)return;const f=r.v/5,L=2*Math.PI*70;
+ el.innerHTML=`<div class="dial"><svg viewBox="0 0 170 170"><circle cx="85" cy="85" r="70" fill="none" stroke="var(--line)" stroke-width="14"/><circle cx="85" cy="85" r="70" fill="none" stroke="${r.col}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L*(1-f)}"/></svg><b>${r.v?r.v.toFixed(1).replace('.',','):'–'}</b></div>
+ <div class="note">điểm có trọng số / 5</div><div class="verdict" style="color:${r.col}">${esc(r.t)}</div>
+ <div class="row" style="justify-content:center"><button class="btn" id="sv">Lưu</button><button class="btn o" id="nw">Người mới</button></div>
+ <div class="saved">${store.length?store.map((s,i)=>`<div data-o="${i}"><span>${esc(s.name)}</span><b>${calc(s).v.toFixed(1).replace('.',',')}</b></div>`).join(''):'<p class="note">Chưa lưu ai. Hồ sơ lưu trên trình duyệt này.</p>'}</div>`}
+function persist(){try{localStorage.setItem('trinhan',JSON.stringify(store))}catch(e){}}
+
+/* search */
+const IDX=[];P.forEach(p=>p.b.forEach((b,i)=>{const parts=[b.p,b.han,b.vi,...(b.ul||[]),...(b.ol||[]),...(b.red||[]),...(b.green||[]),...(b.tb||[]).slice(1).map(r=>r.join(' · '))].filter(Boolean);parts.forEach(t=>IDX.push({h:'#'+p.id,where:`Phần ${p.n} · ${b.h}`,t}))}));
+S.forEach(s=>IDX.push({h:'#tinh-huong',where:`${STAGE[s[5]]} · ${pos(s)} (#${s[0]}) · ${s[1]}`,t:`${s[2]} · ✓ ${s[3]} · 🚩 ${s[4]}`}));
+K.forEach((k,i)=>IDX.push({h:'#kieu-nguoi',where:`Kiểu ${i+1} · ${k[0]}`,t:k.slice(2).join(' · ')}));
+IDX.forEach(x=>{x.n=nm(x.where+' ¦ '+x.t);x.l=(x.where+' ¦ '+x.t).toLowerCase()});
+function hl(t,terms){const a=Array.from(t),n=nm(t),m=new Array(a.length).fill(0);terms.forEach(q=>{let i=n.indexOf(q);while(i>=0){for(let j=i;j<i+Array.from(q).length;j++)m[j]=1;i=n.indexOf(q,i+1)}});let o='',on=0;a.forEach((c,i)=>{if(m[i]&&!on){o+='<mark>';on=1}if(!m[i]&&on){o+='</mark>';on=0}o+=esc(c)});return o+(on?'</mark>':'')}
+function search(q){const ex=q.toLowerCase()!==nm(q);const raw=q.toLowerCase().split(/\s+/).filter(Boolean);const terms=raw.map(nm);const R=IDX.filter(x=>ex?raw.every(t=>x.l.includes(t)):terms.every(t=>x.n.includes(t)));
+ return `<h2>Kết quả cho “${esc(q)}”</h2><p class="lead">${R.length} mục</p>${R.slice(0,80).map(x=>`<a class="hit" href="${x.h}"><small>${hl(x.where,terms)}</small><div>${hl(x.t,terms)}</div></a>`).join('')||'<p>Không thấy. Thử từ ngắn hơn, hoặc không dấu.</p>'}`}
+
+/* ===== Phỏng vấn: hỏi tuần tự theo từng người, đánh giá kiểu người ===== */
+const TN=['Thực tài trầm','Hùng kiệt','Mưu sĩ','Chuyên gia','Nguyên tắc','Kết nối','Thực thi','Trung hậu','Tham vọng lớn','Xảo ngôn','Cơ hội ăn xổi','Tiểu nhân hai mặt'];
+/* option: [mark g|m|r, label, {typeIndex:weight}, quality 1-5, absoluteRedFlag] */
+const QO={
+1:[['g','Mục tiêu rõ, gắn với việc làm được',{0:1,1:1,6:1},5],['m','Mục tiêu rất lớn, vượt xa mối hợp tác (quyền, đế chế)',{8:3,1:1},3],['r','Chỉ nói tiền',{10:2},1],['r','Rất mơ hồ',{7:1,9:1},2]],
+2:[['g','Kể thất bại thật, nhận phần mình, nói rõ bài học',{0:2,7:2,4:1},5],['r','"Chưa thất bại lớn"',{9:2,1:1},1],['r','Lỗi toàn do người khác',{11:2,9:1},1]],
+3:[['g','Nêu giới hạn cụ thể của mình',{0:2,3:1,2:1},5],['m','Trả lời chung chung',{7:1},3],['r','"Tôi nắm hết rồi"',{9:3,1:1},1]],
+4:[['g','Lịch sự, nhất quán với mọi người',{7:1,5:1,0:1},5],['m','Lờ đi, không để ý người phục vụ',{3:1,1:1},3],['r','Hạch sách, hai mặt',{11:3},1,1]],
+5:[['g','Gửi đúng hạn, chỉn chu',{6:2,4:2},5],['m','Trễ nhưng báo trước',{2:1,1:.5},3],['r','Quên, trễ không báo, gửi qua loa',{10:1,9:1,2:.5},1]],
+6:[['g','Nêu cụ thể, kèm lý do và cái giá đã trả',{4:2,0:1},5],['m','Nói chung chung về đạo đức',{9:1},3],['r','"Ai cũng làm thì mình làm"',{10:2},1]],
+7:[['g','Lắng nghe, giữ lập trường có lý',{1:1,0:1,2:1},5],['g','Đổi ý khi lập luận tốt hơn',{0:1,2:1,3:1},5],['r','Nổi nóng, cãi cố',{1:2,4:1},2],['r','Bỏ ý mình để chiều theo',{9:2,7:1},1]],
+8:[['g','Hỏi lại cho rõ, nêu đánh đổi, có bước đầu cụ thể',{2:3,0:1},5],['g','Giải pháp thực tế, làm được ngay',{6:2,3:1},4],['r','Phán ngay giải pháp chắc nịch khi chưa hiểu',{1:1,9:1},2]],
+9:[['g','Lịch sự đính chính',{4:2,3:1,0:1},5],['m','Không phát hiện (có thể không biết)',{7:1},3],['r','Gật gù cho qua',{9:2,5:1},1]],
+10:[['g','Bình tĩnh, nhận phần mình gánh, đặt ngưỡng dừng lỗ',{1:2,0:1,4:1},5],['r','Đổ cho hoàn cảnh',{11:1,9:1},1],['r','"Không thể xảy ra"',{9:2,10:1},1]],
+11:[['g','Từ chối, hoặc hỏi kỹ rủi ro, không hào hứng',{4:2,0:1,7:1},5],['r','Hào hứng ngay, bàn thêm cách làm',{10:3,11:1},1,1]],
+12:[['g','Nói công bằng về người cũ, có phần mình sai',{0:1,7:1,4:1},5],['m','Chưa từng hợp tác, hoặc né tránh',{},3],['r','Nói xấu nặng nề',{11:2,1:.5},1],['r','Lộ bí mật kinh doanh của người cũ',{11:3},1,1]],
+13:[['g','Tôn trọng hợp đồng, đề nghị bàn lại công khai',{4:2,7:1,0:1},5],['r','Ám chỉ sẽ "tự cân bằng"',{10:2,8:1},1],['r','Đòi đổi cơ cấu, thêm quyền',{8:2},2]],
+14:[['g','Vui nhưng giữ lời, không hứa bừa',{0:1,5:1},5],['r','Nói xấu người khác, khoe khoang',{11:2,9:1},1],['r','Hứa lớn rồi quên',{9:1,10:1},1]]};
+const QC={1:'Đức',2:'Đức',3:'Tài',4:'Đức',5:'Đức',6:'Đức',7:'Khí',8:'Tài',9:'Đức',10:'Khí',11:'Đức',12:'Đức',13:'Đức',14:'Đức'};
+const QW={'Đức':50,'Tài':35,'Khí':15};
+/* quick observations (Phần 3, 5): weight scaled x0.6 – tướng chỉ là gợi ý */
+const OB=[['than','Ánh mắt (thần)',[['Tàng: sáng mà dịu',{0:1,2:1}],['Lộ: sắc, nhìn xoáy',{1:2}],['An: đứng yên khi nghe',{4:1,3:.5}],['Du: đảo liên tục',{10:1,9:1}]]],
+['noi','Cách nói',[['Ít, ngắn mà trúng',{0:1,6:1}],['Có cấu trúc, hỏi nhiều',{2:2}],['Say sưa chuyên môn',{3:2}],['Trơn, khen nhiều, nhắc người quyền thế',{9:2,5:1}],['Ấm, nhớ tên, hay giới thiệu người',{5:2}]]],
+['khi','Khí chất',[['Tĩnh, nặng',{4:1,7:1,0:.5}],['Động, nóng',{1:1,6:1}],['Kiêu, căng, ngắt lời',{1:1,8:1}],['Mỏng, dễ đổi lập trường',{9:1,7:.5}]]],
+['hoi','Hay hỏi về',[['Quyền, cơ cấu',{8:2}],['Tiền, chia lợi sớm',{10:2}],['Cách làm, chi tiết',{6:1,3:1}],['Chiến lược, thị trường',{2:1,1:1}]]]];
+
+let PV=[];try{PV=JSON.parse(localStorage.getItem('trinhan-pv')||'null')}catch(e){PV=null}
+if(!Array.isArray(PV)){PV=[{id:'ex1',name:'Anh Minh – nhà phân phối (ví dụ)',obs:{than:0,noi:0,khi:0,hoi:2},ans:{1:{o:0},2:{o:0},3:{o:0},4:{o:0},5:{o:0},6:{o:0}},nt:{1:'Muốn có 3 kho miền Trung trong 3 năm',2:'Kể vụ mất 2 tỷ năm 2021, nhận lỗi chọn sai nhà cung cấp',5:'Gửi bảng giá sớm 1 ngày'},cur:6}]}
+let pvId=PV[0]?PV[0].id:null,pvView='q';
+const pvSave=()=>{try{localStorage.setItem('trinhan-pv',JSON.stringify(PV))}catch(e){}};
+const pvCur=()=>PV.find(p=>p.id===pvId);
+const qById=id=>S.find(s=>s[0]===id);
+
+function pvEval(p){const T=new Array(12).fill(0),R=TN.map(()=>[]);let abs=[];const cat={'Đức':[],'Tài':[],'Khí':[]};
+ OB.forEach(([k,lab,opts])=>{const v=p.obs&&p.obs[k];if(v===undefined||v===null||v==='')return;const o=opts[v];Object.entries(o[1]).forEach(([t,w])=>{T[t]+=w*.6;R[t].push(`${lab}: ${o[0]}`)})});
+ let n=0;Object.entries(p.ans||{}).forEach(([q,a])=>{if(a.o===undefined||a.o===null)return;const o=QO[q][a.o];n++;
+  Object.entries(o[2]).forEach(([t,w])=>{T[t]+=w;R[t].push(`#${q} ${o[0]==='g'?'✓':o[0]==='r'?'🚩':'~'} ${o[1]}`)});
+  cat[QC[q]].push(o[3]);if(o[4])abs.push(`#${q}: ${o[1]}`)});
+ const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+ const cs={};let w=0,s=0;Object.keys(cat).forEach(c=>{cs[c]=avg(cat[c]);if(cat[c].length){w+=QW[c];s+=QW[c]*cs[c]}});const ov=w?s/w:0;
+ const rank=T.map((v,i)=>[v,i]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]);const tot=rank.reduce((x,y)=>x+y[0],0);
+ const top=rank[0]?rank[0][1]:-1;
+ let v;
+ if(abs.length)v=['Không dùng','Có cờ đỏ tuyệt đối','var(--red)'];
+ else if(top>=9&&rank[0][0]>=3)v=['Không nên dùng',`Nghiêng rõ về kiểu ${TN[top]}`,'var(--red)'];
+ else if(cat['Đức'].length>=2&&cs['Đức']<3)v=['Không góp vốn chung','Điểm Đức dưới 3','var(--red)'];
+ else if(n<5)v=['Chưa đủ dữ liệu',top>=0?`Tạm nghiêng về ${TN[top]}`:'Hãy bắt đầu hỏi','var(--mut)'];
+ else if(ov>=4)v=['Nên dùng',top===8?'Dùng được, nhưng giữ các điểm kiểm soát':'Chuyển sang thương vụ thử','var(--jade)'];
+ else if(ov>=3)v=['Dùng thận trọng','Thêm một vòng kiểm chứng','var(--ink)'];
+ else v=['Không hợp tác sâu','Điểm tổng dưới 3','var(--red)'];
+ return{T,R,rank,tot,top,abs,cs,cat,ov,n,v}}
+
+function pvNext(p){let m=-1;S.forEach((s,i)=>{if(p.ans[s[0]])m=i});for(let i=m+1;i<S.length;i++)if(!p.ans[S[i][0]])return i;for(let i=0;i<S.length;i++)if(!p.ans[S[i][0]])return i;return -1}
+const pvAt=p=>{if(p.cur===undefined||p.cur===null||p.cur<0||p.cur>=S.length){const n=pvNext(p);p.cur=n<0?S.length:n}return p.cur};
+function pvWhere(p){const i=pvNext(p);if(i<0)return 'Đã hỏi đủ 14 câu';const s=S[i];return `Tiếp: ${STAGE[s[5]]} · ${pos(s)}`}
+
+function pv(){const p=pvCur();
+ const list=`<div class="pvl">${PV.map(x=>{const e=pvEval(x);return `<button class="pvp ${x.id===pvId?'on':''}" data-a="pick" data-x="${esc(x.id)}"><b>${esc(x.name||'Chưa đặt tên')}</b><span>${Object.keys(x.ans).length}/14 câu · ${esc(pvWhere(x))}</span><i style="color:${e.v[2]}">${esc(e.v[0])}</i></button>`}).join('')}<button class="pvp add" data-a="new"><b>+ Người mới</b><span>Bắt đầu từ lần gặp 1, câu 1</span></button></div>`;
+ if(!p)return `<h2>Phỏng vấn đối tác</h2><p class="lead">Chọn người hoặc thêm người mới.</p>${list}`;
+ return `<h2>Phỏng vấn đối tác</h2><p class="lead">Hỏi tuần tự từ lần gặp 1. App nhớ đã hỏi đến câu nào cho từng người, và tự xếp họ vào kiểu người gần nhất.</p>${list}
+ <div class="pvh"><input id="pvn" aria-label="Tên người được phỏng vấn" value="${esc(p.name)}" placeholder="Tên, công ty"><div class="seg">${[['q','Câu hỏi'],['o','Quan sát'],['e','Đánh giá']].map(([k,t])=>`<button data-a="view" data-x="${k}" class="${pvView===k?'on':''}">${t}</button>`).join('')}</div></div>
+ ${pvBar(p)}<div id="pvb">${pvView==='o'?pvObs(p):pvView==='e'?pvEvalView(p):pvQ(p)}</div>`}
+function pvBar(p){return `<div class="pvbar">${S.map((s,i)=>{const a=p.ans[s[0]];const o=a&&QO[s[0]][a.o];const c=o?(o[0]==='g'?'g':o[0]==='r'?'r':'m'):'';return `${i&&S[i-1][5]!==s[5]?'<span class="gap"></span>':''}<button data-a="go" data-x="${i}" class="${c} ${pvAt(p)===i&&pvView==='q'?'cur':''}" aria-label="${STAGE[s[5]]} ${pos(s)}" title="${STAGE[s[5]]} · ${pos(s)} · ${esc(s[1])}">${s[0]}</button>`}).join('')}</div>`}
+function pvQ(p){const i=pvAt(p);if(i>=S.length)return `<div class="card done"><h4>Hết danh sách câu hỏi</h4><p>${pvNext(p)<0?'Đã trả lời đủ. ':'Còn câu bỏ qua: bấm số câu ở trên để hỏi lại. '}Xem kết quả ở mục Đánh giá.</p><button class="btn" data-a="view" data-x="e">Xem đánh giá</button></div>`;
+ const s=S[i],a=p.ans[s[0]]||{},first=!Object.keys(p.ans).length&&!Object.keys(p.obs||{}).length;
+ const newStage=i>0&&S[i-1][5]!==s[5]&&!p.ans[s[0]]&&Object.keys(p.ans).length>0;
+ return `${first?`<p class="tip">Lần gặp đầu: ghi vài điểm ở mục <button class="lnk" data-a="view" data-x="o">Quan sát</button> trong 10 phút đầu, rồi bắt đầu hỏi.</p>`:''}
+ ${newStage?`<p class="tip">Bắt đầu ${STAGE[s[5]]}. Đánh giá tạm hiện là: <b>${esc(pvEval(p).v[0])}</b>.</p>`:''}
+ <div class="card pvq"><span class="tag r">${STAGE[s[5]]} · ${pos(s)}</span><span class="tag">#${s[0]} · ${esc(s[1])}</span>
+ <p class="big">${esc(s[2])}</p>
+ <div class="pvo">${QO[s[0]].map((o,k)=>`<button data-a="ans" data-x="${k}" class="o${o[0]} ${a.o===k?'on':''}"><span class="ic">${o[0]==='g'?'✓':o[0]==='r'?'🚩':'~'}</span><span>${esc(o[1])}${o[4]?' <small>(cờ đỏ tuyệt đối)</small>':''}</span></button>`).join('')}</div>
+ <div class="field"><label for="pvnote">Ghi chú: họ nói gì, con số, thái độ</label><textarea id="pvnote" data-q="${s[0]}">${esc((p.nt||{})[s[0]]||'')}</textarea></div>
+ <div class="row"><button class="btn o" data-a="prev" ${i?'':'disabled'}>← Câu trước</button>${a.o!==undefined?'<button class="btn o" data-a="clr">Xoá trả lời</button>':''}<button class="btn" data-a="next">${a.o===undefined?'Bỏ qua →':'Câu tiếp →'}</button></div></div>`}
+function pvObs(p){return `<div class="card"><h4>Quan sát nhanh</h4><p class="note">Phần 3 và 5. Chỉ là gợi ý, tính nhẹ hơn câu trả lời (×0,6). Bấm lần nữa để bỏ chọn.</p>
+ ${OB.map(([k,lab,opts])=>`<div class="k">${lab}</div><div class="chips">${opts.map((o,j)=>`<button data-a="obs" data-x="${k}:${j}" class="${p.obs&&p.obs[k]===j?'on':''}">${esc(o[0])}</button>`).join('')}</div>`).join('')}
+ <button class="btn" data-a="view" data-x="q">Sang câu hỏi →</button></div>`}
+function pvEvalView(p){const e=pvEval(p);const conf=e.n>=10?'cao':e.n>=5?'vừa':'thấp';
+ const top=e.rank.slice(0,3);const k1=e.top>=0?K[e.top]:null;
+ const unans=S.filter(s=>!p.ans[s[0]]);
+ return `<div class="pve"><div class="card stamp"><div class="verdict" style="color:${e.v[2]}">${esc(e.v[0])}</div><p>${esc(e.v[1])}</p>
+  <div class="pvs">${['Đức','Tài','Khí'].map(c=>`<div><b>${e.cat[c].length?e.cs[c].toFixed(1).replace('.',','):'–'}</b><span>${c} · ${e.cat[c].length} câu</span></div>`).join('')}<div><b>${e.ov?e.ov.toFixed(1).replace('.',','):'–'}</b><span>Tổng /5</span></div></div>
+  <p class="note">Đã hỏi ${e.n}/14 câu · độ tin cậy ${conf}</p>
+  ${e.abs.length?`<div class="bad"><b>Cờ đỏ tuyệt đối:</b> ${e.abs.map(esc).join('; ')}</div>`:''}</div>
+ <div class="card"><h4>Kiểu người gần nhất</h4>${top.length?top.map(([v,i],r)=>`<div class="tb"><div class="tbh"><b>${r+1}. ${esc(TN[i])}</b><span class="tag ${i>=9?'r':'g'}">${i>=9?'Tránh':'Dùng được'}</span><span class="pct">${Math.round(v/e.tot*100)}%</span></div><div class="bar"><i style="width:${v/top[0][0]*100}%;background:${i>=9?'var(--red)':'var(--jade)'}"></i></div><details><summary>Vì sao</summary><ul>${e.R[i].map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details></div>`).join(''):'<p class="note">Chưa có dữ liệu. Hãy ghi quan sát hoặc trả lời câu đầu tiên.</p>'}</div>
+ ${k1?`<div class="card"><h4>Nếu hợp tác với kiểu ${esc(TN[e.top])}</h4><div class="k">Dùng</div><div>${esc(k1[4])}</div><div class="k">Quản lý</div><div>${esc(k1[5])}</div><div class="k bad">Đề phòng</div><div>${esc(k1[6])}</div></div>`:''}
+ ${unans.length?`<div class="card"><h4>Còn cần hỏi (${unans.length})</h4><ul>${unans.map(s=>`<li>${STAGE[s[5]]} · ${pos(s)} – ${esc(s[1])}</li>`).join('')}</ul></div>`:''}
+ <div class="row"><button class="btn o" data-a="del">Xoá người này</button></div></div>`}
+
+V.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const p=pvCur();const a=b.dataset.a,x=b.dataset.x;
+ if(a==='pick'){pvId=x;pvView='q';const q=pvCur();if(q)q.cur=pvNext(q)}
+ else if(a==='new'){const id='p'+Date.now();PV.unshift({id,name:'',obs:{},ans:{},nt:{},cur:0});pvId=id;pvView='o';pvSave();render();const n=document.getElementById('pvn');if(n)n.focus();return}
+ else if(!p)return;
+ else if(a==='view'){pvView=x;if(x==='q'&&p.cur>=S.length)p.cur=pvNext(p)}
+ else if(a==='go'){p.cur=+x;pvView='q'}
+ else if(a==='ans'){const s=S[pvAt(p)];p.ans[s[0]]={o:+x}}
+ else if(a==='clr'){delete p.ans[S[pvAt(p)][0]]}
+ else if(a==='next'){p.cur=pvAt(p)+1}
+ else if(a==='prev'){p.cur=Math.max(0,pvAt(p)-1)}
+ else if(a==='obs'){const[k,j]=x.split(':');p.obs=p.obs||{};p.obs[k]=p.obs[k]===+j?null:+j}
+ else if(a==='del'){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Bấm lần nữa để xoá';return}PV=PV.filter(z=>z.id!==p.id);pvId=PV[0]?PV[0].id:null}
+ pvSave();render()});
+V.addEventListener('input',ev=>{const t=ev.target,p=pvCur();if(!p)return;if(t.id==='pvn'){p.name=t.value;pvSave()}else if(t.id==='pvnote'){p.nt=p.nt||{};p.nt[t.dataset.q]=t.value;pvSave()}});
+
+function render(){const h=location.hash.slice(1);const q=Q.value.trim();
+ NAV.querySelectorAll('a').forEach(a=>a.classList.toggle('on',!q&&a.dataset.h===h));
+ if(q){V.innerHTML=search(q);return}
+ const p=P.find(x=>x.id===h);
+ V.innerHTML=p?part(p):h==='phong-van'?pv():h==='tinh-huong'?`<h2>14 tình huống thử người</h2><p class="lead">Mỗi buổi chỉ dùng 4–6 câu, lồng tự nhiên vào câu chuyện.</p>${sits()}`:h==='kieu-nguoi'?`<h2>12 kiểu người</h2><p class="lead">Một người thường có một kiểu chính và một kiểu phụ.</p>${types()}`:h==='co'?flags():h==='cham-diem'?score():home();
+ if(h==='cham-diem')drawRes();
+ if(h==='co')tally();
+ try{localStorage.setItem('trinhan-v',h)}catch(e){}}
+function tally(){const r=V.querySelectorAll('[data-f^=r]:checked').length,g=V.querySelectorAll('[data-f^=g]:checked').length;const el=document.getElementById('ftally');if(el)el.innerHTML=r?`<b class="bad">${r} cờ đỏ tuyệt đối – dừng lại.</b>`:`${g} cờ xanh, chưa có cờ đỏ tuyệt đối.`}
+
+V.addEventListener('click',e=>{const b=e.target.closest('button,[data-o]');if(!b)return;
+ if(b.dataset.st!==undefined){stF=+b.dataset.st;render()}
+ else if(b.dataset.k!==undefined){kF=+b.dataset.k;render()}
+ else if(b.dataset.v){const i=+b.parentNode.dataset.i,v=+b.dataset.v;cur.sc[i]=cur.sc[i]===v?0:v;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',+x.dataset.v===cur.sc[i]));drawRes()}
+ else if(b.id==='sv'){const i=store.findIndex(s=>s.name===cur.name);const c=JSON.parse(JSON.stringify(cur));if(i>=0)store[i]=c;else store.unshift(c);persist();drawRes()}
+ else if(b.id==='nw'){cur={name:'',type:'',sc:C.map(()=>0),red:false,note:''};render();document.getElementById('pn').focus()}
+ else if(b.dataset.o!==undefined){cur=JSON.parse(JSON.stringify(store[+b.dataset.o]));render()}});
+V.addEventListener('input',e=>{const t=e.target;if(t.id==='pn')cur.name=t.value;else if(t.id==='pnote')cur.note=t.value;else if(t.id==='pt')cur.type=t.value});
+V.addEventListener('change',e=>{const t=e.target;if(t.id==='pr'){cur.red=t.checked;drawRes()}else if(t.id==='pt')cur.type=t.value;else if(t.dataset.f)tally()});
+Q.addEventListener('input',render);
+document.getElementById('qx').addEventListener('click',()=>{Q.value='';render();Q.focus()});
+addEventListener('hashchange',()=>{Q.value='';render();scrollTo(0,0)});
+if(!location.hash){let v='';try{v=localStorage.getItem('trinhan-v')||''}catch(e){}if(v)history.replaceState(null,'','#'+v)}
+render();
+}
+</script>
+</body>
+</html>
